@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    name: Syntax & structure checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax-check all JS modules
+        run: |
+          status=0
+          while IFS= read -r -d '' f; do
+            if [[ "$f" == *"sw.js" ]]; then
+              node --check "$f" || status=1
+            else
+              node --input-type=module --check < "$f" || status=1
+            fi
+          done < <(find webapp -name '*.js' -print0)
+          exit "$status"
+
+      - name: Verify PWA entry files exist
+        run: |
+          for f in webapp/index.html webapp/manifest.webmanifest webapp/sw.js webapp/css/app.css webapp/js/main.js; do
+            test -f "$f" || { echo "Missing: $f"; exit 1; }
+          done
+          echo "PWA entry files OK"
+
+      - name: Verify documentation index
+        run: |
+          test -f docs/README.md
+          test -f docs/web-companion-design.md
+          test -f docs/wireframes.md
+          echo "Documentation index OK"

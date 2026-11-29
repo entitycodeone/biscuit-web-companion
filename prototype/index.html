@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biscuit Web Companion — Prototype</title>
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#30363d;
+  --text:#e6edf3;--muted:#8b949e;--accent:#39c5cf;--accent2:#7c5cff;
+  --ok:#3fb950;--warn:#d29922;--danger:#f85149;--nav:#10151d;
+}
+[data-theme=light]{--bg:#f6f8fa;--surface:#fff;--surface2:#eef1f4;--border:#d0d7de;--text:#1f2328;--muted:#656d76;--accent:#0969da;--accent2:#8250df;--nav:#fff}
+[data-theme=wdgwars]{--bg:#05060a;--surface:#0b0e16;--surface2:#111524;--border:#24304a;--text:#e9e6ff;--muted:#8b8fb5;--accent:#00e5ff;--accent2:#ff3df0;--nav:#070912}
+[data-theme=frost]{--bg:#071426;--surface:#0c1e38;--surface2:#112a4a;--border:#1d4a6e;--text:#eaf6ff;--muted:#8fb4d0;--accent:#4de3ff;--accent2:#2aa9d6;--nav:#08182c}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,select,input{font:inherit;color:inherit}
+.topbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--nav);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.logo{font-weight:800;letter-spacing:.08em;color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.topbar .spacer{flex:1}
+.icon-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer}
+.icon-btn:hover{border-color:var(--accent)}
+.app{display:flex;min-height:calc(100vh - 56px)}
+.rail{width:180px;background:var(--nav);border-right:1px solid var(--border);padding:12px 8px;flex-shrink:0}
+.rail button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:4px;background:transparent;border:0;border-radius:8px;cursor:pointer;text-align:left;color:var(--muted)}
+.rail button:hover{background:var(--surface2);color:var(--text)}
+.rail button.active{background:var(--surface2);color:var(--accent);font-weight:600}
+.rail .sep{height:1px;background:var(--border);margin:10px 4px}
+main{flex:1;padding:16px;min-width:0;max-width:1400px}
+.opbar{display:none;align-items:center;gap:16px;padding:10px 14px;border:1px solid var(--accent);background:var(--surface2);border-radius:10px;margin-bottom:16px;flex-wrap:wrap}
+.opbar.show{display:flex}
+.opbar .title{font-weight:700;color:var(--accent)}
+.opbar .spacer{flex:1}
+.screen{display:none}
+.screen.active{display:block}
+h2{margin:0 0 14px;font-size:18px}
+h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.grid{display:grid;gap:14px}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.quick button{padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:left}
+.quick button:hover{border-color:var(--accent)}
+.stat{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.stat:last-child{border:0}
+.stat b{color:var(--accent);font-size:16px}
+.btn{background:var(--accent);color:#04121a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);cursor:pointer}
+.tabs button.active{color:var(--accent);border-color:var(--accent)}
+.warn{border:1px solid var(--warn);color:var(--warn);background:rgba(210,153,34,.08);padding:10px 12px;border-radius:8px;margin-bottom:14px}
+.map{height:380px;border-radius:10px;border:1px solid var(--border);position:relative;overflow:hidden;background:
+  linear-gradient(0deg,transparent 24%,rgba(255,255,255,.03) 25%,transparent 26%),
+  linear-gradient(90deg,transparent 24%,rgba(255,255,255,.03) 25%,transparent 26%),var(--surface2);background-size:40px 40px}
+.route{position:absolute;inset:0}
+.pin{position:absolute;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.pin.wifi{background:var(--accent2)}.pin.bt{background:var(--accent)}.pin.flock{background:#c084fc}
+.me{position:absolute;left:48%;top:52%;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(57,197,207,.25)}
+.term{background:#05080d;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;height:420px;overflow:auto}
+.term .t{color:#6e7681}.term .out{color:#39c5cf}.term .in{color:#e6edf3}.term .data{color:#7ee787}.term .status{color:#d29922}
+.drawer{position:fixed;top:0;right:-380px;width:360px;height:100%;background:var(--surface);border-left:1px solid var(--border);z-index:40;transition:right .2s;padding:18px;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+.drawer.open{right:0}
+.dev{padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;cursor:pointer}
+.dev:hover{border-color:var(--accent)}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+.backdrop.show{display:block}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface2);border:1px solid var(--accent);padding:10px 14px;border-radius:8px;max-width:320px}
+.badge{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}
+@media(max-width:820px){
+ .rail{width:auto;display:flex;position:fixed;bottom:0;left:0;right:0;height:60px;border-right:0;border-top:1px solid var(--border);z-index:25;justify-content:space-around;padding:6px}
+ .rail button{flex-direction:column;gap:2px;font-size:10px;padding:6px;margin:0}
+ .rail .sep,.rail .tool{display:none}
+ main{padding:12px 12px 80px}
+ .grid.cols-4,.grid.cols-3,.grid.cols-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-theme="dark">
+<header class="topbar">
+  <span class="logo">BISCUIT // WEB</span>
+  <span class="pill"><span class="dot on" id="connDot"></span><span id="connText">Connected · Biscuit Pro</span></span>
+  <span class="badge">v1.6.0</span>
+  <span class="spacer"></span>
+  <select id="theme" class="icon-btn" aria-label="Theme">
+    <option value="dark">Dark</option><option value="light">Light</option>
+    <option value="wdgwars">WDGWars</option><option value="frost">Frostbyte</option>
+  </select>
+  <button class="icon-btn" id="devicesBtn">▣ Devices</button>
+</header>
+
+<div class="app">
+  <nav class="rail" id="rail">
+    <button data-screen="dashboard" class="active">⌂ <span>Dashboard</span></button>
+    <button data-screen="wardrive">◉ <span>Wardrive</span></button>
+    <button data-screen="wifi">📶 <span>WiFi</span></button>
+    <button data-screen="bluetooth">📡 <span>Bluetooth</span></button>
+    <button data-screen="terminal">≡ <span>Terminal</span></button>
+    <div class="sep"></div>
+    <button class="tool" data-screen="dashboard">🦊 <span>Foxhunt</span></button>
+    <button class="tool" data-screen="dashboard">🛡 <span>Counter-Surv.</span></button>
+    <button class="tool" data-screen="dashboard">🕸 <span>Mesh Recon</span></button>
+    <button class="tool" data-screen="dashboard">⌨ <span>HID Automation</span></button>
+  </nav>
+
+  <main>
+    <div class="opbar" id="opbar">
+      <span class="title" id="opTitle">Wardrive · All</span>
+      <span id="opStats">AP 0 · BT 0 · Unique 0</span>
+      <span class="badge" id="opTime">00:00:00</span>
+      <span class="spacer"></span>
+      <button class="btn ghost" onclick="show('wardrive')">Open</button>
+      <button class="btn danger" id="stopBtn">⏻ Stop</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="screen active" id="screen-dashboard">
+      <h2>Dashboard</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Device</h3>
+          <div class="stat"><span>Battery</span><b>87%</b></div>
+          <div class="stat"><span>Firmware (C5 / WROOM)</span><b>v1.6.0 / v1.5.44</b></div>
+          <div class="stat"><span>Temperature</span><b>41°C</b></div>
+          <div class="stat"><span>Partition</span><b>ota_0</b></div>
+        </div>
+        <div class="card">
+          <h3>Quick Actions <button class="badge" style="float:right">Edit</button></h3>
+          <div class="quick">
+            <button data-action="Wardrive · All" data-go="wardrive">◉ Wardrive</button>
+            <button data-action="AP scan" data-go="wifi">📶 Scan WiFi</button>
+            <button data-action="BLE scan" data-go="bluetooth">📡 Scan BLE</button>
+            <button data-action="Foxhunt">🦊 Foxhunt</button>
+            <button data-action="Captive Portal" data-go="wifi">🌐 Portal</button>
+            <button data-action="Packet count" data-go="wifi">📊 Packets</button>
+            <button data-action="Firmware Update">⬆ Firmware</button>
+            <button data-action="Terminal" data-go="terminal">≡ Terminal</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Personal Stats</h3>
+          <div class="stat"><span>Devices discovered</span><b>12,481</b></div>
+          <div class="stat"><span>Lifetime distance</span><b>84.2 km</b></div>
+          <div class="stat"><span>Current streak</span><b>6 days</b></div>
+        </div>
+        <div class="card">
+          <h3>Updates</h3>
+          <p style="color:var(--warn)">● Firmware v1.6.2 available</p>
+          <p style="color:var(--ok)">✓ Node firmware current</p>
+          <button class="btn ghost">Open Firmware Update</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WARDRIVE -->
+    <section class="screen" id="screen-wardrive">
+      <h2>Wardrive</h2>
+      <div class="warn">Authorized-use only. Wardriving maps radio observations — respect local laws and privacy.</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <select class="icon-btn"><option>Mode: All</option><option>Mode: WiFi Only</option><option>Mode: BT Only</option></select>
+        <button class="btn ghost">🛡 CS: Off</button>
+        <button class="btn ghost">⚙ Settings</button>
+        <span class="spacer" style="flex:1"></span>
+        <span class="badge ok">● GPS fix · 3m</span>
+        <button class="btn" id="startWardrive">▶ Start</button>
+      </div>
+      <div class="grid cols-4" style="margin-bottom:12px">
+        <div class="card"><h3>APs</h3><b id="sAP" style="font-size:22px;color:var(--accent)">0</b></div>
+        <div class="card"><h3>Bluetooth</h3><b id="sBT" style="font-size:22px;color:var(--accent)">0</b></div>
+        <div class="card"><h3>Notable</h3><b id="sN" style="font-size:22px;color:#c084fc">0</b></div>
+        <div class="card"><h3>Unique</h3><b id="sU" style="font-size:22px">0</b></div>
+      </div>
+      <div class="map">
+        <svg class="route" viewBox="0 0 800 380" preserveAspectRatio="none">
+          <polyline points="80,300 170,270 250,290 330,220 400,230 470,170 540,190 610,130 700,150"
+            fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        </svg>
+        <div class="me"></div>
+        <span class="pin wifi" style="left:22%;top:72%"></span><span class="pin wifi" style="left:38%;top:60%"></span>
+        <span class="pin bt" style="left:55%;top:45%"></span><span class="pin bt" style="left:64%;top:62%"></span>
+        <span class="pin flock" style="left:72%;top:34%"></span>
+        <div style="position:absolute;left:10px;bottom:10px;font-size:11px;color:var(--muted)">
+          🟣 WiFi &nbsp; 🔵 Bluetooth &nbsp; 🟣 Flock &nbsp; 🟠 Cell
+        </div>
+      </div>
+    </section>
+
+    <!-- WIFI -->
+    <section class="screen" id="screen-wifi">
+      <h2>WiFi Tools</h2>
+      <div class="tabs" id="wifiTabs">
+        <button class="active" data-tab="sniff">Sniffing</button>
+        <button data-tab="attacks">Attacks</button>
+        <button data-tab="scanners">Scanners</button>
+        <button data-tab="portal">Captive Portal</button>
+      </div>
+      <div id="wifi-sniff">
+        <div class="card">
+          <h3>Scan / Sniff mode</h3>
+          <select class="icon-btn" id="scanMode">
+            <option>scanap — Access points</option><option>scansta — Stations</option>
+            <option>scanall — AP + STA</option><option>sniffprobe — Probe requests</option>
+            <option>sniffbeacon — Beacons</option><option>sniffdeauth — Deauth frames</option>
+            <option>packetcount — Packet statistics</option><option>sniffpwn — Pwnagotchi</option>
+            <option>sniffpinescan — Pineapple</option><option>channelanalyze — Channel activity</option>
+          </select>
+          <button class="btn" data-action-dynamic="scanMode">▶ Start</button>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3>Live results</h3>
+          <table><thead><tr><th>SSID</th><th>BSSID</th><th>Ch</th><th>RSSI</th><th>Security</th></tr></thead>
+          <tbody id="apRows">
+            <tr><td>MyWiFi</td><td>AA:BB:CC:DD:EE:FF</td><td>6</td><td>-58</td><td>[WPA2_PSK]</td></tr>
+            <tr><td>Cafe-Guest</td><td>11:22:33:44:55:66</td><td>11</td><td>-72</td><td>[OPEN]</td></tr>
+            <tr><td>Home-5G</td><td>22:33:44:55:66:77</td><td>149</td><td>-65</td><td>[WPA3_PSK]</td></tr>
+          </tbody></table>
+          <button class="btn ghost" style="margin-top:10px">Export CSV / JSON</button>
+        </div>
+      </div>
+      <div id="wifi-attacks" style="display:none">
+        <div class="warn">⚠ Authorized testing only. Deauth and spoofing attacks disrupt real networks. Confirm you own or have written permission for every target.</div>
+        <div class="card">
+          <h3>Attack</h3>
+          <select class="icon-btn"><option>deauth — basic/targeted/manual</option><option>beacon — random/list/aplist/funny</option><option>rickroll</option><option>probe — probe spam</option><option>badmsg</option><option>sleep</option></select>
+          <input class="icon-btn" placeholder="targets=BSSID,Channel" style="width:260px">
+          <button class="btn danger" id="startAttack">▶ Start Attack</button>
+          <p style="color:var(--muted);font-size:12px">Live: <code>DATA:ATTACK:deauth,3201,2,19</code></p>
+        </div>
+      </div>
+      <div id="wifi-scanners" style="display:none">
+        <div class="card">
+          <h3>Network scanner</h3>
+          <input class="icon-btn" placeholder="WiFi SSID"> <input class="icon-btn" placeholder="Password" type="password">
+          <select class="icon-btn"><option>Ping scan</option><option>ARP scan</option><option>Port scan</option><option>SSH scan</option><option>Telnet scan</option></select>
+          <button class="btn">▶ Start</button>
+        </div>
+      </div>
+      <div id="wifi-portal" style="display:none">
+        <div class="warn">⚠ Credential capture. Only deploy on networks and users you are explicitly authorized to test.</div>
+        <div class="tabs"><button class="active">My Portals</button><button>Browse</button><button>Custom</button><button>Captures</button></div>
+        <div class="card">
+          <h3>My Portals</h3>
+          <table><thead><tr><th>Template</th><th>Size</th><th>Actions</th></tr></thead><tbody>
+            <tr><td>hotel-login.html</td><td>18 KB</td><td><button class="btn ghost">▶ Evil Portal</button> <button class="btn ghost">Karma</button></td></tr>
+          </tbody></table>
+          <p style="margin-top:12px">Mode: <select class="icon-btn"><option>Evil Portal</option><option>Karma</option></select>
+          SSID: <input class="icon-btn" value="Free_Airport_WiFi"> Ch: <select class="icon-btn"><option>1</option><option>6</option><option>11</option></select>
+          <label><input type="checkbox"> enable deauth</label>
+          <button class="btn danger" id="startPortal">Start Attack</button></p>
+        </div>
+        <div class="card" style="margin-top:14px"><h3>Live captures (latest 5)</h3>
+          <table><thead><tr><th>Portal</th><th>Email</th><th>Password</th><th>Time</th></tr></thead>
+          <tbody><tr><td>hotel-login.html</td><td>user@example.com</td><td>••••••••</td><td>12:04:11</td></tr></tbody></table>
+          <button class="btn ghost">Export CSV / JSON</button> <button class="btn ghost danger">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLUETOOTH -->
+    <section class="screen" id="screen-bluetooth">
+      <h2>Bluetooth</h2>
+      <div class="tabs"><button class="active" data-bt="scan">Scanning / Detection</button><button data-bt="attacks">Attacks</button></div>
+      <div id="bt-scan" class="card">
+        <h3>Scan profile</h3>
+        <select class="icon-btn" id="btMode"><option>sniffbt — all devices</option><option>sniffbt — AirTag</option><option>sniffbt — Flipper</option><option>sniffbt — Flock</option><option>flocksig — IE fingerprint</option><option>sniffskim — card skimmer</option></select>
+        <button class="btn" data-action-dynamic="btMode">▶ Start</button>
+        <table style="margin-top:14px"><thead><tr><th>Name</th><th>MAC</th><th>RSSI</th><th>Type</th><th>Hint</th></tr></thead>
+        <tbody><tr><td>Popup</td><td>11:22:33:44:55:66</td><td>-62</td><td>BLE</td><td>SF=01</td></tr>
+          <tr><td>AirTag</td><td>AA:BB:CC:DD:EE:FF</td><td>-71</td><td>BLE</td><td>SF=01</td></tr></tbody></table>
+      </div>
+      <div id="bt-attacks" class="card" style="display:none">
+        <div class="warn">⚠ Authorized testing only. Spoofing pairing popups targets nearby devices.</div>
+        <select class="icon-btn"><option>bt_apple</option><option>bt_windows</option><option>bt_samsung</option><option>bt_google</option><option>bt_flipper</option><option>bt_all</option><option>bt_airtag (payload)</option></select>
+        <button class="btn danger" id="startBtAttack">▶ Start Attack</button>
+      </div>
+    </section>
+
+    <!-- TERMINAL -->
+    <section class="screen" id="screen-terminal">
+      <h2>Terminal</h2>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><input class="icon-btn" placeholder="filter…" style="flex:1"><button class="btn ghost">Pause</button><button class="btn ghost">Copy</button><button class="btn ghost">Export</button></div>
+      <div class="term" id="term">
+        <div><span class="t">12:03:59.102</span> <span class="out">→ CMD:scanap:</span></div>
+        <div><span class="t">12:03:59.118</span> <span class="status">← RSP:scanap:OK</span></div>
+        <div><span class="t">12:03:59.204</span> <span class="status">← STATUS:2:Scanning...</span></div>
+        <div><span class="t">12:03:59.881</span> <span class="data">← DATA:AP:MyWiFi,AA:BB:CC:DD:EE:FF,6,-58,[WPA2_PSK]</span></div>
+        <div><span class="t">12:04:01.004</span> <span class="data">← DATA:STATS:120,4,0,88,0,-72,-41</span></div>
+        <div><span class="t">12:04:11.550</span> <span class="out">→ CMD:stopscan:</span></div>
+        <div><span class="t">12:04:11.902</span> <span class="status">← STATUS:1:Ready</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input class="icon-btn" id="cmdInput" placeholder="CMD:scanap:" style="flex:1"><button class="btn" id="sendCmd">Send</button></div>
+    </section>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="devicePanel">
+  <h2>Devices <button class="icon-btn" id="closePanel" style="float:right">✕</button></h2>
+  <div class="dev"><b>▣ Biscuit Pro</b> <span class="badge ok">Connected</span><br><small>v1.6.0 · last seen now</small></div>
+  <div class="dev"><b>▣ Biscuit Ultra</b> <span class="badge">Nearby · -51 dBm</span><br><small>Connect</small></div>
+  <div class="dev"><b>▣ Biscuit DIY</b> <span class="badge warn">Out of range</span><br><small>Try connect</small></div>
+  <button class="btn ghost" style="width:100%">+ Add new device</button>
+  <p style="color:var(--muted);font-size:12px;margin-top:16px">Discovery filters service UUID <code>4fafc201-…914b</code>. Remembered devices are stored locally.</p>
+</aside>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function show(name){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $('#screen-'+name).classList.add('active');
+  $$('#rail button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+}
+$$('#rail button').forEach(b=>b.onclick=()=>show(b.dataset.screen));
+$('#theme').onchange=e=>document.body.dataset.theme=e.target.value;
+$('#devicesBtn').onclick=()=>{$('#devicePanel').classList.add('open');$('#backdrop').classList.add('show')};
+$('#closePanel').onclick=$('#backdrop').onclick=()=>{$('#devicePanel').classList.remove('open');$('#backdrop').classList.remove('show')};
+
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').append(t);setTimeout(()=>t.remove(),4000)}
+function log(cls,text){const d=document.createElement('div');d.innerHTML=`<span class="t">${new Date().toLocaleTimeString()}</span> <span class="${cls}">${text}</span>`;$('#term').append(d);$('#term').scrollTop=$('#term').scrollHeight}
+
+let op=null,timer=null,start=0,counters={ap:0,bt:0,u:0};
+function startOp(name){
+  if(op)return;
+  op=name;start=Date.now();$('#opTitle').textContent=name;$('#opbar').classList.add('show');
+  toast('Started: '+name);log('out','→ CMD:'+name.split(' ')[0].toLowerCase()+':');
+  timer=setInterval(()=>{
+    const s=Math.floor((Date.now()-start)/1000);
+    $('#opTime').textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+    counters.ap+=Math.floor(Math.random()*4);counters.bt+=Math.floor(Math.random()*3);counters.u+=Math.floor(Math.random()*3);
+    $('#opStats').textContent=`AP ${counters.ap} · BT ${counters.bt} · Unique ${counters.u}`;
+    $('#sAP').textContent=counters.ap;$('#sBT').textContent=counters.bt;$('#sN').textContent=Math.floor(counters.u/50);$('#sU').textContent=counters.u;
+    log('data',`← DATA:AP:SSID-${counters.u},AA:BB:CC:DD:EE:FF,6,-58,[WPA2_PSK]`);
+  },1000);
+}
+function stopOp(){
+  if(!op)return;log('out','→ CMD:stopscan:');log('status','← RSP:stopscan:OK');log('status','← STATUS:1:Ready');
+  clearInterval(timer);op=null;$('#opbar').classList.remove('show');toast('Operation stopped');
+}
+$('#startWardrive').onclick=()=>startOp('Wardrive · All');
+$('#stopBtn').onclick=stopOp;
+$$('[data-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==='Wardrive · All')startOp(a);else startOp(a);if(b.dataset.go)show(b.dataset.go)});
+$$('[data-action-dynamic]').forEach(b=>b.onclick=()=>{const sel=$('#'+b.dataset.actionDynamic);startOp(sel?sel.selectedOptions[0].text.split(' ')[0]:'scan')});
+$('#startAttack').onclick=()=>{if(confirm('Confirm you are authorized to test the selected targets.'))startOp('Attack · deauth')};
+$('#startBtAttack').onclick=()=>{if(confirm('Confirm authorized testing for spoofing.'))startOp('Attack · bt_apple')};
+$('#startPortal').onclick=()=>{if(confirm('Confirm authorized deployment of captive portal.'))startOp('Portal · Evil Portal')};
+$('#wifiTabs button').forEach(b=>b.onclick=()=>{
+  $$('#wifiTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  ['sniff','attacks','scanners','portal'].forEach(t=>$('#wifi-'+t).style.display=t===b.dataset.tab?'block':'none');
+});
+$$('[data-bt]').forEach(b=>b.onclick=()=>{
+  $$('[data-bt]').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  $('#bt-scan').style.display=b.dataset.bt==='scan'?'block':'none';
+  $('#bt-attacks').style.display=b.dataset.bt==='attacks'?'block':'none';
+});
+$('#sendCmd').onclick=()=>{const v=$('#cmdInput').value.trim();if(!v)return;log('out','→ '+v);log('status','← RSP:'+v.replace(/^CMD:|:$/g,'').split(':')[0]+':OK');$('#cmdInput').value=''};
+$('#cmdInput').onkeydown=e=>{if(e.key==='Enter')$('#sendCmd').click()};
+</script>
+</body>
+</html>

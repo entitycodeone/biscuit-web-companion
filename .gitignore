@@ -1,0 +1,28 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# Dependencies / build (this project needs none, but keep clean if tooling is added)
+node_modules/
+dist/
+build/
+coverage/
+*.log
+npm-debug.log*
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Test / browser profiles
+chrome-*/
+.playwright/
+test-results/
