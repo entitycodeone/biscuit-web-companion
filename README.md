@@ -4,6 +4,8 @@ A browser-based companion application for [Biscuit](https://codehedge.github.io/
 
 It aims for parity with the iOS/Android companion's user-facing abilities: connect over BLE, run scans and documented attacks, capture and export wardrive data, control settings/themes, and manage firmware updates. It is a zero-install PWA: plain HTML/CSS/ES modules, with no framework or build step.
 
+> **Project status — one-off, not maintained.** This was built as a one-off project and **will not be maintained**. No bug fixes, feature work, compatibility updates, or support should be expected. Issues and pull requests are not monitored; fork the repository if you want to continue development.
+
 > **Authorized use only.** Biscuit is a security research tool. Use it only on equipment you own or have explicit written permission to test. The app shows a first-run authorization acknowledgement and confirmation gates before disruptive or data-collecting actions. See [docs/web-companion-design.md](docs/web-companion-design.md) §11–12.
 
 ## Quick start
@@ -65,4 +67,4 @@ The Biscuit Wiki belongs to its respective authors. This repository does not cla
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please open an issue using the templates bug report / feature request before large changes. Security-sensitive findings should follow [SECURITY.md](SECURITY.md).
+This is a one-off, unmaintained project — contributions, issues, and pull requests are not being accepted or reviewed. The files are here as a reference implementation; feel free to fork them for your own use. See [CONTRIBUTING.md](CONTRIBUTING.md) for the original development notes and [SECURITY.md](SECURITY.md) for the disclosure policy.

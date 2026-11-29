@@ -22,4 +22,4 @@ Include:
 
 ## Supported versions
 
-Only the latest commit on `main` is maintained.
+None. This was a one-off project and is not maintained; no versions receive security fixes or triage.

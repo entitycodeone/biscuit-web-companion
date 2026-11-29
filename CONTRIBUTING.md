@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve the Biscuit Web Companion.
+> **This project is a one-off and is not maintained.** Issues and pull requests are not monitored or reviewed. These notes are kept only as a record of the original development conventions. Fork the repository if you want to continue the work.
 
 ## Ground rules
 
